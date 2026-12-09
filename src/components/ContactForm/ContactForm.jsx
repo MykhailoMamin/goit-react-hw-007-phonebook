@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { nanoid } from 'nanoid';
 import { useDispatch } from 'react-redux';
-import { addContact } from '../../redux/contactsSlice';
+import { addContact } from '../../redux/operations';
 import css from './ContactForm.module.css';
 
 export const ContactForm = () => {
   const [name, setName] = useState('');
-  const [number, setNumber] = useState('');
+  const [phone, setPhone] = useState('');
   const dispatch = useDispatch();
 
   const handleChange = evt => {
@@ -14,21 +13,24 @@ export const ContactForm = () => {
 
     if (keyName === 'name') {
       setName(evt.target.value);
-    } else if (keyName === 'number') {
-      setNumber(evt.target.value);
+    } else if (keyName === 'phone') {
+      setPhone(evt.target.value);
     }
   };
 
-  const handleSubmit = evt => {
+  const handleSubmit = async evt => {
     evt.preventDefault();
     const contact = {
-      id: nanoid(),
       name,
-      number,
+      phone,
     };
-    dispatch(addContact(contact));
-    setName('');
-    setNumber('');
+    try {
+      await dispatch(addContact(contact)).unwrap();
+      setName('');
+      setPhone('');
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
@@ -49,8 +51,8 @@ export const ContactForm = () => {
         <input
           className={css.input}
           type="tel"
-          name="number"
-          value={number}
+          name="phone"
+          value={phone}
           onChange={handleChange}
           required
         />
